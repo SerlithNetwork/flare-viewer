@@ -22,6 +22,33 @@ const { hwInfo, os, vmOptions, v3 } = defineProps<{
 }>();
 
 const flags = vmOptions.flags.join(" ");
+
+const versionRows = [
+  { label: "Build", keys: ["Primary Version"] },
+  {
+    label: "API",
+    keys: ["API Version", "Bukkit Version", "Velocity Version", "Fidorial Version"],
+  },
+  { label: "Version", keys: ["Minecraft Version"] },
+];
+
+const versions = computed(() => {
+  const shown = new Set<string>();
+  const rows: { label: string; value: string }[] = [];
+  for (const row of versionRows) {
+    const key = row.keys.find((k) => v3.versions[k]);
+    if (key) {
+      shown.add(key);
+      rows.push({ label: row.label, value: v3.versions[key]! });
+    }
+  }
+  for (const [key, value] of Object.entries(v3.versions)) {
+    if (!shown.has(key) && value) {
+      rows.push({ label: key, value });
+    }
+  }
+  return rows;
+});
 </script>
 
 <template>
@@ -144,27 +171,15 @@ const flags = vmOptions.flags.join(" ");
               <span class="text-default">Server</span>
             </div>
             <div class="flex flex-col gap-1 items-start mt-4">
-              <div class="flex flex-row items-center gap-2">
-                <span class="text-default text-lg font-bold">Build:</span>
-                <span class="text-dimmed">{{
-                  v3.versions["Primary Version"]
-                }}</span>
-              </div>
-              <div class="flex flex-row items-center gap-2">
-                <span class="text-default text-lg font-bold">API:</span>
-                <span class="text-dimmed">{{
-                  v3.versions["Bukkit Version"] ??
-                  v3.versions["Velocity Version"]
-                }}</span>
-              </div>
               <div
-                v-if="v3.versions['Minecraft Version']"
+                v-for="(row, i) in versions"
+                :key="i"
                 class="flex flex-row items-center gap-2"
               >
-                <span class="text-default text-lg font-bold">Version:</span>
-                <span class="text-dimmed">{{
-                  v3.versions["Minecraft Version"]
-                }}</span>
+                <span class="text-default text-lg font-bold"
+                  >{{ row.label }}:</span
+                >
+                <span class="text-dimmed">{{ row.value }}</span>
               </div>
             </div>
           </div>

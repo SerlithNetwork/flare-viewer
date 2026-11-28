@@ -163,6 +163,7 @@ useSeoMeta({
     <ServerCard
       v-if="screenStore.screen === 'server'"
       :timelineSamples="timelineSamples"
+      :v3="profile!.v3"
       class="animate-fade-left"
     />
     <SystemCard
