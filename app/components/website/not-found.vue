@@ -1,7 +1,7 @@
 <script setup lang="ts">
 
 const error = {
-  statusMessage: "Not Found",
+  statusText: "Not Found",
   message: "Maybe this profiler already expired?"
 }
 

@@ -14,8 +14,8 @@ const emit = defineEmits<Emits>();
 const backend = useBackend();
 
 async function onSubmit() {
-  return backend.resetUserToken(props.user).then(() => {
-    emit("submit", props.user);
+  return backend.resetUserToken(props.user).then((result) => {
+    emit("submit", result);
   });
 }
 </script>

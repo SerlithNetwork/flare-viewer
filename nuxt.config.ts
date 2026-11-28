@@ -1,6 +1,5 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 
-const apiBackendUrl = "https://jet.serlith.net";
 const apiMappingsUrl = "https://spark-mappings.lucko.me";
 
 export default defineNuxtConfig({
@@ -16,10 +15,18 @@ export default defineNuxtConfig({
   ],
   css: ["~/assets/css/input.css"],
   runtimeConfig: {
+    apiInternalUrl: "",
     public: {
-      apiBackendUrl,
+      apiBackendUrl: "",
       apiMappingsUrl,
     },
+  },
+  routeRules: {
+    "/login": { ssr: false },
+    "/panel": { ssr: false },
+    "/panel/**": { ssr: false },
+    "/profilers": { ssr: false },
+    "/profilers/**": { ssr: false },
   },
   nitro: {
     preset: "bun",

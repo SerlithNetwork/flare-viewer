@@ -8,6 +8,9 @@ services:
     container_name: flare
     expose:
       - "3000"
+    environment:
+      NUXT_API_INTERNAL_URL: "http://jet:9420"
+      # NUXT_PUBLIC_API_BACKEND_URL: "https://jet.serlith.net"
     networks:
       - web
 

@@ -1,8 +1,15 @@
 <script setup lang="ts">
 import type { TableColumn } from "@nuxt/ui";
 import type { FlareProfileData$View } from "~/types/profiling";
+import { SessionError } from "~/composables/use-session";
+
+definePageMeta({
+  middleware: "profiler-user",
+});
 
 const backend = useBackend();
+const session = useSession();
+const toast = useToast();
 const ULink = resolveComponent("ULink");
 
 const { data, status, refresh } = backend.fetchProfilerSummaries();
@@ -81,10 +88,43 @@ async function onExpireProfiler(profiler: FlareProfileData$View) {
     refresh();
   });
 }
+
+const isLoggingOut = ref(false);
+async function onLogout() {
+  isLoggingOut.value = true;
+  try {
+    await session.logoutUser();
+    await navigateTo("/profilers");
+  } catch (error) {
+    console.error("Failed to log out", error);
+    toast.add({
+      title: "Error",
+      description:
+        error instanceof SessionError && error.reason !== "unavailable"
+          ? "Could not log out, please try again"
+          : "Service unavailable, please try again later",
+      icon: "uil:times-circle",
+      color: "error",
+    });
+  } finally {
+    isLoggingOut.value = false;
+  }
+}
 </script>
 
 <template>
   <div class="flex flex-col justify-center h-[80vh]">
+    <div class="flex items-center justify-between px-4 py-3.5 border-b border-accented">
+      <span class="text-muted">{{ session.user.value.view?.name }}</span>
+      <UButton
+        icon="i-lucide-log-out"
+        label="Log out"
+        color="neutral"
+        variant="ghost"
+        :loading="isLoggingOut"
+        @click="onLogout"
+      />
+    </div>
     <UTable
       :data="data"
       :columns="columns"

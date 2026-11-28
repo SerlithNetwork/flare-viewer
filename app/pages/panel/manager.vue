@@ -67,6 +67,7 @@ function onSubmitGeneric() {
 
 definePageMeta({
   layout: "dashboard",
+  middleware: "manager",
 });
 </script>
 

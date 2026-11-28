@@ -15,6 +15,7 @@ const route = useRoute();
 const key = route.params.id;
 
 const backend = useBackend();
+const base = useApiBase();
 const toast = useToast();
 const appConfig = useAppConfig();
 const screenStore = useProfilerScreenStore();
@@ -31,67 +32,85 @@ const timeThreads = ref(new Map<string, ThreadAccumulator>());
 const memoryThreads = ref(new Map<string, ThreadAccumulator>());
 const plugins = ref(new Set<string>());
 
-const { data, status } = backend.fetchProfilerSummary(key as string);
+const { status } = backend.fetchProfilerSummary(key as string);
 
-onMounted(async () => {
-  if (status.value === "success") {
-    const raw = await backend.fetchProfilerEncoded(key as string);
-    profile.value = CreateProfile.fromBinary(b64UnzipBytes(raw));
+let loaded = false;
+async function loadProfile() {
+  if (loaded) {
+    return;
+  }
+  loaded = true;
+  const raw = await backend.fetchProfilerEncoded(key as string);
+  profile.value = CreateProfile.fromBinary(b64UnzipBytes(raw));
 
-    dataStream.listen<string>(`${backend.flareApi}/stream/data/${key}`, {
+  dataStream.listen<string>(`${backend.flareApi}/stream/data/${key}`, {
+    onMessage(event) {
+      const sample = AirplaneProfileFile.fromBinary(
+        b64UnzipBytes(event.data),
+      );
+      mergeAirplaneSample(
+        { threads: sample.v2!.timeProfile, type: "time" },
+        timeThreads.value,
+        plugins.value,
+      );
+      mergeAirplaneSample(
+        { threads: sample.v2!.memoryProfile, type: "memory" },
+        memoryThreads.value,
+        plugins.value,
+      );
+      if (sample.v2!.dictionary) {
+        dictionary.value.push(sample.v2!.dictionary);
+      }
+    },
+    onTermination() {
+      toast.add({
+        title: "Profiling Data Ready",
+        description: "All CPU and Memory samples have been loaded",
+        icon: "uil:check-circle",
+        color: "success",
+      });
+    },
+  });
+
+  timelineStream.listen<string>(
+    `${backend.flareApi}/stream/timeline/${key}`,
+    {
       onMessage(event) {
-        const sample = AirplaneProfileFile.fromBinary(
-          b64UnzipBytes(event.data),
+        timelineSamples.value.push(
+          TimelineFile.fromBinary(b64UnzipBytes(event.data)),
         );
-        mergeAirplaneSample(
-          { threads: sample.v2!.timeProfile, type: "time" },
-          timeThreads.value,
-          plugins.value,
-        );
-        mergeAirplaneSample(
-          { threads: sample.v2!.memoryProfile, type: "memory" },
-          memoryThreads.value,
-          plugins.value,
-        );
-        if (sample.v2!.dictionary) {
-          dictionary.value.push(sample.v2!.dictionary);
-        }
       },
       onTermination() {
         toast.add({
-          title: "Profiling Data Ready",
-          description: "All CPU and Memory samples have been loaded",
+          title: "Statistics Ready",
+          description: "All timeline records and events have been loaded",
           icon: "uil:check-circle",
           color: "success",
         });
       },
-    });
+    },
+  );
 
-    timelineStream.listen<string>(
-      `${backend.flareApi}/stream/timeline/${key}`,
-      {
-        onMessage(event) {
-          timelineSamples.value.push(
-            TimelineFile.fromBinary(b64UnzipBytes(event.data)),
-          );
-        },
-        onTermination() {
-          toast.add({
-            title: "Statistics Ready",
-            description: "All timeline records and events have been loaded",
-            icon: "uil:check-circle",
-            color: "success",
-          });
-        },
-      },
-    );
+  statusStore.status = "ready";
+}
 
-    statusStore.status = "ready";
-  }
-  if (status.value === "error") {
-    statusStore.status = "error";
-  }
+onMounted(() => {
+  watch(
+    status,
+    (newStatus) => {
+      if (newStatus === "success") {
+        loadProfile();
+      } else if (newStatus === "error") {
+        statusStore.status = "error";
+      }
+    },
+    { immediate: true },
+  );
 });
+
+const thumbnailUrl = base.browser
+  ? `${backend.flareApi}/thumbnail/${key}.png`
+  : new URL(`/api/v1/flare/thumbnail/${key}.png`, appConfig.url).toString();
 
 useSeoMeta({
   title: `${appConfig.title} - ${key}`,
@@ -100,17 +119,11 @@ useSeoMeta({
   ogTitle: `${appConfig.title} - ${key}`,
   ogDescription: appConfig.description,
   ogUrl: new URL(`/${key}`, appConfig.url).toString(),
-  ogImage: new URL(
-    `/api/v1/flare/thumbnail/${key}.png`,
-    appConfig.url,
-  ).toString(),
+  ogImage: thumbnailUrl,
 
   twitterTitle: `${appConfig.title} - ${key}`,
   twitterDescription: appConfig.description,
-  twitterImage: new URL(
-    `/api/v1/flare/thumbnail/${key}.png`,
-    appConfig.url,
-  ).toString(),
+  twitterImage: thumbnailUrl,
   twitterCard: "summary_large_image",
 
   themeColor: appConfig.color,

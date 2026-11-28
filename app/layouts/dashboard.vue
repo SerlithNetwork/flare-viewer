@@ -1,34 +1,32 @@
 <script setup lang="ts">
 import type { NavigationMenuItem } from "@nuxt/ui";
-import { useAuthenticationStore } from "~/store/auth-store";
-import useAuthenticationRefresh from "~/composables/use-authentication-refresh";
+import { SessionError } from "~/composables/use-session";
 
-const backend = useBackend();
-const authStore = useAuthenticationStore();
-const { refresh } = useAuthenticationRefresh();
-const { data, status } = backend.fetchSelfManager();
+const session = useSession();
+const toast = useToast();
+const username = computed(() => session.manager.value.view?.username);
 
-const interval = ref(0);
-watch(status, (newStatus) => {
-  // Fetch user
-  if (newStatus === "success") {
-    authStore.setUser(data.value!);
-  } else {
-    authStore.invalidateTokens();
+const isLoggingOut = ref(false);
+async function onLogout() {
+  isLoggingOut.value = true;
+  try {
+    await session.logoutManager();
+    await navigateTo("/login");
+  } catch (error) {
+    console.error("Failed to log out", error);
+    toast.add({
+      title: "Error",
+      description:
+        error instanceof SessionError && error.reason !== "unavailable"
+          ? "Could not log out, please try again"
+          : "Service unavailable, please try again later",
+      icon: "uil:times-circle",
+      color: "error",
+    });
+  } finally {
+    isLoggingOut.value = false;
   }
-
-  interval.value = setInterval(
-    () => {
-      refresh();
-      console.log("Performed a refresh");
-    },
-    45 * 64 * 1000,
-  );
-});
-
-onUnmounted(() => {
-  clearInterval(interval.value);
-});
+}
 
 const items: NavigationMenuItem[][] = [
   [
@@ -84,13 +82,30 @@ const items: NavigationMenuItem[][] = [
       </template>
 
       <template #footer="{ collapsed }">
-        <UButton
-          :label="collapsed ? undefined : authStore.user?.username"
-          color="neutral"
-          variant="ghost"
-          class="w-full"
-          :block="collapsed"
-        />
+        <div
+          class="flex w-full gap-1"
+          :class="collapsed ? 'flex-col items-center' : 'flex-row items-center'"
+        >
+          <UButton
+            :label="collapsed ? undefined : username"
+            icon="i-lucide-shield-user"
+            color="neutral"
+            variant="ghost"
+            class="flex-1 min-w-0"
+            :block="collapsed"
+          />
+          <UTooltip text="Log out">
+            <UButton
+              icon="i-lucide-log-out"
+              :label="collapsed ? undefined : 'Log out'"
+              aria-label="Log out"
+              color="neutral"
+              variant="ghost"
+              :loading="isLoggingOut"
+              @click="onLogout"
+            />
+          </UTooltip>
+        </div>
       </template>
     </UDashboardSidebar>
 

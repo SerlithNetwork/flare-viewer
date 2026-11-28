@@ -1,6 +1,4 @@
 import type { UseFetchOptions } from "#app";
-import { useAuthenticationStore } from "~/store/auth-store";
-import { useTokenStore } from "~/store/token-store";
 import type {
   FlareManagerDetails$Request,
   FlareManagerDetails$Reset,
@@ -12,49 +10,28 @@ import type {
 } from "~/types/authentication";
 import type { FlareProfileData$View } from "~/types/profiling";
 
+const flarePath = "/api/v1/flare";
+const managementApi = "/api/v1/management";
+const userApi = "/api/v1/user";
+
 export default function () {
-  const runtime = useRuntimeConfig();
-  const authStore = useAuthenticationStore();
-  const tokenStore = useTokenStore();
+  const { $api } = useNuxtApp();
+  const base = useApiBase();
   const messages = useToastGeneric();
   const toast = useToast();
 
-  const flareApi = `${runtime.public.apiBackendUrl}/api/v1/flare`;
-  const managementApi = `${runtime.public.apiBackendUrl}/api/v1/management`;
-  const userApi = `${runtime.public.apiBackendUrl}/api/v1/user`;
-
-  const managerHeaders: HeadersInit | undefined = authStore.accessToken
-    ? {
-        Authorization: `Bearer ${authStore.accessToken.token}`,
-      }
-    : undefined;
-  const userHeaders: HeadersInit | undefined = tokenStore.profilingToken
-    ? {
-        Authorization: `token ${tokenStore.profilingToken}`,
-      }
-    : undefined;
-
-  function fetchSelfManager(
-    opts: UseFetchOptions<any> | undefined = undefined,
-  ) {
-    return useFetch<FlareManagerDetails$View>(`${managementApi}/manager/self`, {
-      headers: managerHeaders,
-      method: "get",
-      ...opts,
-    });
-  }
+  const flareApi = `${base.browser}${flarePath}`;
 
   function fetchManagers(opts: UseFetchOptions<any> | undefined = undefined) {
     return useFetch<FlareManagerDetails$View[]>(`${managementApi}/manager`, {
-      headers: managerHeaders,
+      $fetch: $api,
       method: "get",
       ...opts,
     });
   }
 
   function createManager(request: FlareManagerDetails$Request) {
-    return $fetch<FlareManagerDetails$View>(`${managementApi}/manager`, {
-      headers: managerHeaders,
+    return $api<FlareManagerDetails$View>(`${managementApi}/manager`, {
       method: "post",
       body: request,
       ...messages,
@@ -62,8 +39,7 @@ export default function () {
   }
 
   function updateManager(id: number, request: FlareManagerDetails$Update) {
-    return $fetch<FlareManagerDetails$View>(`${managementApi}/manager/${id}`, {
-      headers: managerHeaders,
+    return $api<FlareManagerDetails$View>(`${managementApi}/manager/${id}`, {
       method: "put",
       body: request,
       ...messages,
@@ -74,15 +50,14 @@ export default function () {
     id: number,
     request: FlareManagerDetails$Reset,
   ) {
-    return $fetch<FlareManagerDetails$View>(
+    return $api<FlareManagerDetails$View>(
       `${managementApi}/manager/${id}/reset`,
       {
-        headers: managerHeaders,
         method: "put",
         body: request,
         ...messages,
         onResponse(event) {
-          if (!event.error) {
+          if (!event.error && event.response.ok) {
             toast.add({
               title: "Done!",
               description: "Manager password changed successfully",
@@ -96,8 +71,7 @@ export default function () {
   }
 
   function deleteManager(user: FlareManagerDetails$View) {
-    return $fetch<number>(`${managementApi}/manager/${user.id}`, {
-      headers: managerHeaders,
+    return $api<number>(`${managementApi}/manager/${user.id}`, {
       method: "delete",
       ...messages,
     });
@@ -105,15 +79,14 @@ export default function () {
 
   function fetchUsers(opts: UseFetchOptions<any> | undefined = undefined) {
     return useFetch<FlareUserDetails$View[]>(`${managementApi}/user`, {
-      headers: managerHeaders,
+      $fetch: $api,
       method: "get",
       ...opts,
     });
   }
 
   function createUser(request: FlareUserDetails$Request) {
-    return $fetch<FlareUserDetails$View>(`${managementApi}/user`, {
-      headers: managerHeaders,
+    return $api<FlareUserDetails$View>(`${managementApi}/user`, {
       method: "post",
       body: request,
       ...messages,
@@ -121,8 +94,7 @@ export default function () {
   }
 
   function updateUser(id: number, request: FlareUserDetails$Update) {
-    return $fetch<FlareUserDetails$View>(`${managementApi}/user/${id}`, {
-      headers: managerHeaders,
+    return $api<FlareUserDetails$View>(`${managementApi}/user/${id}`, {
       method: "put",
       body: request,
       ...messages,
@@ -130,14 +102,13 @@ export default function () {
   }
 
   function resetUserToken(user: FlareUserDetails$View) {
-    return $fetch<FlareUserDetails$View>(
+    return $api<FlareUserDetails$View>(
       `${managementApi}/user/${user.id}/reset`,
       {
-        headers: managerHeaders,
         method: "put",
         ...messages,
         onResponse(event) {
-          if (!event.error) {
+          if (!event.error && event.response.ok) {
             toast.add({
               title: "Done!",
               description: "User token reset successfully",
@@ -151,8 +122,7 @@ export default function () {
   }
 
   function deleteUser(user: FlareUserDetails$View) {
-    return $fetch<number>(`${managementApi}/user/${user.id}`, {
-      headers: managerHeaders,
+    return $api<number>(`${managementApi}/user/${user.id}`, {
       method: "delete",
       ...messages,
     });
@@ -162,15 +132,14 @@ export default function () {
     opts: UseFetchOptions<any> | undefined = undefined,
   ) {
     return useFetch<FlareProfileData$View[]>(`${userApi}/profiler`, {
-      headers: userHeaders,
+      $fetch: $api,
       method: "get",
       ...opts,
     });
   }
 
   function refreshProfiler(key: string) {
-    return $fetch<boolean>(`${userApi}/profiler/${key}`, {
-      headers: userHeaders,
+    return $api<boolean>(`${userApi}/profiler/${key}`, {
       method: "patch",
       onRequestError() {
         toast.add({
@@ -193,8 +162,7 @@ export default function () {
   }
 
   function deleteProfiler(key: string) {
-    return $fetch<number>(`${userApi}/profiler/${key}`, {
-      headers: userHeaders,
+    return $api<number>(`${userApi}/profiler/${key}`, {
       method: "delete",
       onRequestError() {
         toast.add({
@@ -217,13 +185,15 @@ export default function () {
   }
 
   function fetchProfilerSummary(key: string) {
-    return useFetch<FlareProfileData$View>(`${flareApi}/profiler/${key}`, {
+    return useFetch<FlareProfileData$View>(`${flarePath}/profiler/${key}`, {
+      $fetch: $api,
       method: "get",
+      server: base.request !== null,
     });
   }
 
   function fetchProfilerEncoded(key: string) {
-    return $fetch<string>(`${flareApi}/profiler/encoded/${key}`, {
+    return $api<string>(`${flarePath}/profiler/encoded/${key}`, {
       method: "get",
     });
   }
@@ -233,7 +203,6 @@ export default function () {
     managementApi,
     userApi,
 
-    fetchSelfManager,
     fetchManagers,
     createManager,
     updateManager,

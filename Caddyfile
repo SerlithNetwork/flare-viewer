@@ -11,7 +11,7 @@ flare.serlith.net {
         reverse_proxy jet:9420
     }
 
-    handle /api/v1/flare/thumbnail/* {
+    handle /api/v1/* {
         reverse_proxy jet:9420
     }
 
@@ -28,6 +28,7 @@ flare.serlith.net {
 
 }
 
+# Optional split-origin
 jet.serlith.net {
     reverse_proxy jet:9420
 }
