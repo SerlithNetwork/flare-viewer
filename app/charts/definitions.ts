@@ -99,12 +99,12 @@ export const chartGroups: ChartGroupDefinition[] = [
         series: [{ key: "builtin:stat:cpu", name: "CPU System", color: "#7B38E8" }],
       },
       {
-        yLabel: "GB",
+        yLabel: "GiB",
         transform: GIB,
         series: [{ key: "builtin:stat:memory_used", name: "Memory Used", color: "#FFB46E" }],
       },
       {
-        yLabel: "GB",
+        yLabel: "GiB",
         transform: GIB,
         series: [{ key: "builtin:stat:memory_total", name: "Memory Allocated", color: "#FF996E" }],
       },

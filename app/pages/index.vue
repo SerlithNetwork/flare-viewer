@@ -9,7 +9,7 @@ const links = ref<ButtonProps[]>([
   },
   {
     label: "Start Profiling",
-    to: "/docs",
+    to: "/docs/getting-started/installation",
     color: "neutral",
     variant: "subtle",
     trailingIcon: "i-lucide-arrow-right",

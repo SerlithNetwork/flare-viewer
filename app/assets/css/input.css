@@ -3,6 +3,8 @@
 @import "tailwindcss";
 @import "tailwindcss-animated";
 
+@source "../../../content/**/*";
+
 @tailwind utilities;
 
 :root {

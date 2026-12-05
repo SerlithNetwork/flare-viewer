@@ -1,0 +1,25 @@
+# Dependencies and build outputs are produced inside the image
+node_modules
+.output
+.nuxt
+.nitro
+.data
+.cache
+dist
+app/proto
+
+# Not needed to build
+.git
+.github
+.idea
+.env
+.env.*
+assets
+README.md
+TODO.md
+LICENSE
+package-lock.json
+compose.yml
+Caddyfile
+Dockerfile
+.dockerignore

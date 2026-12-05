@@ -24,6 +24,32 @@ export default defineNuxtConfig({
     "motion-v/nuxt",
   ],
   css: ["~/assets/css/input.css"],
+  image: {
+    // Registers @nuxt/image's pass-through provider next to the default IPX one. The docs screenshots use it
+    // ({provider="none"} in markdown): IPX re-encodes images on the fly and cannot serve the 37 MB install GIF in time.
+    none: {},
+  },
+  content: {
+    build: {
+      markdown: {
+        toc: {
+          searchDepth: 1,
+        },
+        highlight: {
+          theme: {
+            default: "github-light",
+            dark: "github-dark",
+          },
+          langs: ["bash", "shell", "yaml", "json", "toml", "properties", "java", "ts", "md"],
+        },
+      },
+    },
+    experimental: {
+      // Use the runtime's built-in SQLite (bun:sqlite under Bun, node:sqlite under Node)
+      // instead of the better-sqlite3 package, which is not installed.
+      sqliteConnector: "native",
+    },
+  },
   runtimeConfig: {
     apiInternalUrl: "",
     builtInProxy: false,
