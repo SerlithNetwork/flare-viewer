@@ -1,34 +1,50 @@
+# Same-origin setup: the viewer and Jet share one host and Caddy does the routing.
+#
+# Alternative: let the viewer forward the Jet paths itself. Set NUXT_BUILT_IN_PROXY: "true"
+# on the viewer and the whole site block becomes:
+#
+#   flare.serlith.net {
+#       reverse_proxy flare:3000
+#   }
 
 flare.serlith.net {
 
+    # Flare plugin: start a profile
     handle /create {
-        rewrite * /api/v1/profiling/create
+        rewrite * /v1/profiling/create
         reverse_proxy jet:9420
     }
 
     handle /license {
-        rewrite * /api/v1/profiling/license
+        rewrite * /v1/profiling/license
         reverse_proxy jet:9420
     }
 
-    handle /api/v1/* {
+    # Jet's API, called by the browser
+    handle /v1/* {
         reverse_proxy jet:9420
     }
 
+    # Flare plugin: POST /<id>/<key> and POST /<id>/<key>/timeline
     @profiling {
         method POST
         path_regexp flare_keys ^/[A-Za-z0-9_-]+/[A-Za-z0-9_-]+(/timeline)?$
     }
     handle @profiling {
-        rewrite /api/v1/profiling{uri}
+        rewrite * /v1/profiling{uri}
         reverse_proxy jet:9420
     }
 
-    reverse_proxy flare:3000
+    # Everything else is the viewer
+    handle {
+        reverse_proxy flare:3000
+    }
 
 }
 
-# Optional split-origin
-jet.serlith.net {
-    reverse_proxy jet:9420
-}
+# Split-origin only: expose Jet on its own hostname. Also needs JET_CORS_ALLOWED_ORIGINS on Jet
+# and NUXT_PUBLIC_API_BACKEND_URL on the viewer.
+#
+# jet.serlith.net {
+#     reverse_proxy jet:9420
+# }

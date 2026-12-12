@@ -1,4 +1,3 @@
-
 services:
 
   # Viewer
@@ -10,7 +9,8 @@ services:
       - "3000"
     environment:
       NUXT_API_INTERNAL_URL: "http://jet:9420"
-      # NUXT_PUBLIC_API_BACKEND_URL: "https://jet.serlith.net"
+      # Alternative to routing in Caddy, see the Caddyfile
+      # NUXT_BUILT_IN_PROXY: "true"
     networks:
       - web
 
@@ -19,6 +19,9 @@ services:
     image: ghcr.io/serlithnetwork/jet:latest
     container_name: jet
     restart: unless-stopped
+    depends_on:
+      database:
+        condition: service_healthy
     expose:
       - "9420"
     volumes:
@@ -31,13 +34,14 @@ services:
       JET_DATABASE_PASSWORD: "<database-password>"
       JET_MANAGER_USERNAME: "admin"
       JET_MANAGER_PASSWORD: "<admin-password>"
-      JET_CORS_ALLOWED_ORIGINS: "https://flare.serlith.net"
+      JET_FORWARD_HEADERS_STRATEGY: "native"
+      # JET_CORS_ALLOWED_ORIGINS: "https://flare.serlith.net"
     networks:
-      - "web"
+      - web
 
   # PostgreSQL Database
   database:
-    image: postgres
+    image: postgres:18
     restart: always
     container_name: postgres
     expose:
@@ -46,14 +50,39 @@ services:
       - web
     volumes:
       - database_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U flare -d flare"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
     environment:
-      POSTGRES_DATA: "/var/lib/postgresql"
+      POSTGRES_USER: "flare"
+      POSTGRES_DB: "flare"
       POSTGRES_PASSWORD: "<database-password>"
+
+  # Reverse proxy
+  caddy:
+    image: caddy:latest
+    container_name: caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    networks:
+      - web
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
 
 volumes:
   jet_pictures: {}
   jet_config: {}
   database_data: {}
+  caddy_data: {}
+  caddy_config: {}
 
 networks:
   web:
