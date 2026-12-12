@@ -7,6 +7,7 @@ const apiMappingsUrl = "https://spark-mappings.lucko.me";
 
 const viewerPaths = [
   "api",
+  "v1",
   ...readdirSync(fileURLToPath(new URL("./app/pages", import.meta.url)))
     .filter((entry) => !entry.startsWith("["))
     .map((entry) => entry.replace(/\.vue$/, "")),

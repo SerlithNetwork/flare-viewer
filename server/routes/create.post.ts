@@ -1,3 +1,3 @@
 export default defineEventHandler((event) =>
-  proxyToJet(event, "/api/v1/profiling/create"),
+  proxyToJet(event, "/v1/profiling/create"),
 );

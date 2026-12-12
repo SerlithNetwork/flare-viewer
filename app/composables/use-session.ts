@@ -32,7 +32,7 @@ export interface SessionState<T> {
   checked: boolean;
 }
 
-const authenticationApi = "/api/v1/authentication";
+const authenticationApi = "/v1/authentication";
 
 function failureOf(status: number): SessionFailure {
   switch (status) {

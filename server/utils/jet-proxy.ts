@@ -67,5 +67,5 @@ export function proxyProfilingUpload(event: H3Event, suffix = "") {
   if (!PROFILING_SEGMENT.test(id) || !PROFILING_SEGMENT.test(key)) {
     throw createError({ status: 404, statusText: "Not Found" });
   }
-  return proxyToJet(event, `/api/v1/profiling/${id}/${key}${suffix}`);
+  return proxyToJet(event, `/v1/profiling/${id}/${key}${suffix}`);
 }

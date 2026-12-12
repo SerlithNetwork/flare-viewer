@@ -110,7 +110,7 @@ onMounted(() => {
 
 const thumbnailUrl = base.browser
   ? `${backend.flareApi}/thumbnail/${key}.png`
-  : new URL(`/api/v1/flare/thumbnail/${key}.png`, appConfig.url).toString();
+  : new URL(`/v1/flare/thumbnail/${key}.png`, appConfig.url).toString();
 
 useSeoMeta({
   title: `${appConfig.title} - ${key}`,

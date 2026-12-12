@@ -1,5 +1,5 @@
-const managementPath = "/api/v1/management/";
-const userPath = "/api/v1/user/";
+const managementPath = "/v1/management/";
+const userPath = "/v1/user/";
 
 function pathOf(input: RequestInfo | URL) {
   const raw =

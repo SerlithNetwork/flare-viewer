@@ -10,9 +10,9 @@ import type {
 } from "~/types/authentication";
 import type { FlareProfileData$View } from "~/types/profiling";
 
-const flarePath = "/api/v1/flare";
-const managementApi = "/api/v1/management";
-const userApi = "/api/v1/user";
+const flarePath = "/v1/flare";
+const managementApi = "/v1/management";
+const userApi = "/v1/user";
 
 export default function () {
   const { $api } = useNuxtApp();
