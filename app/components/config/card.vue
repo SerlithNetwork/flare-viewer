@@ -9,6 +9,8 @@ const configMap = computed(
   () => new Map(configs.map((config) => [config.filename, config.contents])),
 );
 
+const knownLanguages = ["yaml", "yml", "properties", "toml", "json", "json5"];
+
 const selectedConfig = ref(configs[0]!.filename);
 const selectedContent = ref(configs[0]!.contents);
 const selectedLanguage = ref(languageFromFilename(configs[0]!.filename));
@@ -21,11 +23,10 @@ const items = computed<TabsItem[]>(() =>
 );
 
 function languageFromFilename(filename: string): string {
-  const splits = filename.split(".");
-  if (splits.length === 2) {
-    return splits[1]!;
-  }
-  return "properties";
+  const base = filename.split(/[\\/]/).pop()!;
+  const dot = base.lastIndexOf(".");
+  const extension = dot === -1 ? "" : base.slice(dot + 1).toLowerCase();
+  return knownLanguages.includes(extension) ? extension : "properties";
 }
 
 const selected = computed<string>({

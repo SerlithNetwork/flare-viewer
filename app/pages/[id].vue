@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { useProfilerScreenStore } from "~/store/profiler-screen-store";
 import {
   CreateProfile,
   AirplaneProfileFile,
@@ -18,8 +17,10 @@ const backend = useBackend();
 const base = useApiBase();
 const toast = useToast();
 const appConfig = useAppConfig();
-const screenStore = useProfilerScreenStore();
+const { tab } = useProfileTab();
 const statusStore = useProfilerStatusStore();
+
+statusStore.status = "loading";
 
 const dataStream = useServerStream();
 const timelineStream = useServerStream();
@@ -34,14 +35,34 @@ const plugins = ref(new Set<string>());
 
 const { status } = backend.fetchProfilerSummary(key as string);
 
+let active = true;
+onBeforeUnmount(() => {
+  active = false;
+  statusStore.status = "loading";
+});
+
 let loaded = false;
 async function loadProfile() {
   if (loaded) {
     return;
   }
   loaded = true;
-  const raw = await backend.fetchProfilerEncoded(key as string);
-  profile.value = CreateProfile.fromBinary(b64UnzipBytes(raw));
+  let decoded: CreateProfile;
+  try {
+    const raw = await backend.fetchProfilerEncoded(key as string);
+    decoded = CreateProfile.fromBinary(b64UnzipBytes(raw));
+  } catch (error) {
+    if (!active) {
+      return;
+    }
+    console.error("Failed to load profile", error);
+    statusStore.status = "error";
+    return;
+  }
+  if (!active) {
+    return;
+  }
+  profile.value = decoded;
 
   dataStream.listen<string>(`${backend.flareApi}/stream/data/${key}`, {
     onMessage(event) {
@@ -148,26 +169,33 @@ useSeoMeta({
     class="w-full max-w-[100rem] mx-auto px-4 sm:px-8 py-6 text-default"
   >
     <ProfilerCard
-      v-if="screenStore.screen === 'profiler'"
+      v-if="tab === 'profiler'"
       :time-threads="timeThreads"
       :memory-threads="memoryThreads"
       :dictionary-slices="dictionary"
       :plugins="plugins"
       class="animate-fade-left"
     />
-    <ConfigCard
-      v-if="screenStore.screen === 'config'"
-      :configs="profile!.configs"
-      class="animate-fade-left"
-    />
+    <template v-if="tab === 'config'">
+      <ConfigCard
+        v-if="profile!.configs.length > 0"
+        :configs="profile!.configs"
+        class="animate-fade-left"
+      />
+      <UPageHero
+        v-else
+        title="No configurations"
+        description="This profile did not include any configuration files"
+      />
+    </template>
     <ServerCard
-      v-if="screenStore.screen === 'server'"
+      v-if="tab === 'server'"
       :timelineSamples="timelineSamples"
       :v3="profile!.v3"
       class="animate-fade-left"
     />
     <SystemCard
-      v-if="screenStore.screen === 'system'"
+      v-if="tab === 'system'"
       :hwInfo="profile!.hwinfo!"
       :os="profile!.os!"
       :vmOptions="profile!.vmoptions!"
