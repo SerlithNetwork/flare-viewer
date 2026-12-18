@@ -1,32 +1,51 @@
-<script setup lang="ts" generic="T extends IAudited">
-import type { IAudited } from "~/types/audited";
-
+<script setup lang="ts" generic="T">
 type Props = {
-  user: T;
+  target: T;
   nameField: keyof T;
   deleteFunction: (_: T) => Promise<any>;
 };
 
 const props = defineProps<Props>();
-const emit = defineEmits(["submit"]);
+const emit = defineEmits<{ submit: []; cancel: [] }>();
 
-function onSubmit() {
-  props.deleteFunction(props.user).then(() => {
+const loading = ref(false);
+
+async function onSubmit() {
+  loading.value = true;
+  try {
+    await props.deleteFunction(props.target);
     emit("submit");
-  });
+  } catch {
+  } finally {
+    loading.value = false;
+  }
 }
 </script>
 
 <template>
-  <div class="flex flex-col items-center gap-4 w-full">
-    <div class="flex flex-col items-center w-full">
-      <span>You're about to delete [{{ props.user[props.nameField] }}]</span>
-      <span>Are you sure?</span>
+  <div class="flex flex-col gap-4 w-full">
+    <div class="flex flex-col w-full">
+      <span>
+        Delete
+        <span class="font-bold">{{ target[nameField] }}</span>?
+      </span>
+      <span class="text-sm text-muted">This cannot be undone.</span>
     </div>
-    <div class="flex flex-col items-end w-full">
-      <UButton @click="onSubmit"> Confirm </UButton>
+    <div class="flex justify-end gap-2 w-full">
+      <UButton
+        color="neutral"
+        variant="ghost"
+        type="button"
+        label="Cancel"
+        @click="emit('cancel')"
+      />
+      <UButton
+        color="error"
+        icon="i-lucide-trash-2"
+        label="Delete"
+        :loading="loading"
+        @click="onSubmit"
+      />
     </div>
   </div>
 </template>
-
-<style scoped></style>

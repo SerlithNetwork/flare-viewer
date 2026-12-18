@@ -8,6 +8,7 @@ type Props = {
 };
 
 type Emits = {
+  cancel: [];
   submit: [FlareManagerDetails$View];
 };
 
@@ -40,15 +41,20 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
     :schema="schema"
     :state="state"
     @submit="onSubmit"
-    class="flex flex-col items-center justify-center gap-4 w-full"
+    class="flex flex-col gap-4 w-full"
   >
-    <div class="flex flex-col items-center justify-center gap-2 w-full">
-      <UFormField label="Username" name="username">
-        <UInput v-model="state.username" />
-      </UFormField>
-    </div>
-    <div class="flex flex-col items-end w-full">
-      <UButton type="submit"> Submit </UButton>
+    <UFormField label="Username" name="username" class="w-full">
+      <UInput v-model="state.username" class="w-full" />
+    </UFormField>
+    <div class="flex justify-end gap-2 w-full">
+      <UButton
+        color="neutral"
+        variant="ghost"
+        type="button"
+        label="Cancel"
+        @click="emit('cancel')"
+      />
+      <UButton type="submit" label="Save" loading-auto />
     </div>
   </UForm>
 </template>

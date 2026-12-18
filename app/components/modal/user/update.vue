@@ -8,11 +8,11 @@ type Props = {
 };
 
 type Emits = {
+  cancel: [];
   submit: [FlareUserDetails$View];
 };
 
 const backend = useBackend();
-const config = useRuntimeConfig();
 const props = defineProps<Props>();
 const emit = defineEmits<Emits>();
 
@@ -44,18 +44,23 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
     :schema="schema"
     :state="state"
     @submit="onSubmit"
-    class="flex flex-col items-center justify-center gap-4 w-full"
+    class="flex flex-col gap-4 w-full"
   >
-    <div class="flex flex-col items-center justify-center gap-2 w-full">
-      <UFormField label="User Name" name="name">
-        <UInput v-model="state.name" />
-      </UFormField>
-      <UFormField label="Manage Profilers" name="manage">
-        <UCheckbox v-model="state.canManage" />
-      </UFormField>
-    </div>
-    <div class="flex flex-col items-end w-full">
-      <UButton type="submit"> Submit </UButton>
+    <UFormField label="User Name" name="name" class="w-full">
+      <UInput v-model="state.name" class="w-full" />
+    </UFormField>
+    <UFormField name="canManage" class="w-full">
+      <UCheckbox v-model="state.canManage" label="Manage Profilers" />
+    </UFormField>
+    <div class="flex justify-end gap-2 w-full">
+      <UButton
+        color="neutral"
+        variant="ghost"
+        type="button"
+        label="Cancel"
+        @click="emit('cancel')"
+      />
+      <UButton type="submit" label="Save" loading-auto />
     </div>
   </UForm>
 </template>

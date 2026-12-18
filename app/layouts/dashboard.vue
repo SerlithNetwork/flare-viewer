@@ -54,6 +54,13 @@ const items: NavigationMenuItem[][] = [
       ],
     },
   ],
+  [
+    {
+      label: "Docs",
+      icon: "i-lucide-book-open",
+      to: "/docs",
+    },
+  ],
 ];
 
 const sectionTitles: Record<string, string> = {

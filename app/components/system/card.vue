@@ -14,6 +14,7 @@ const { hwInfo, os, vmOptions, v3 } = defineProps<{
 }>();
 
 const toast = useToast();
+const { copy } = useCopyToClipboard();
 
 function gib(bytes: number): string {
   return `${Math.round(bytes / 10737418.24) / 100} GiB`;
@@ -75,19 +76,11 @@ const versions = computed(() => {
 });
 
 async function copyFlags() {
-  try {
-    await navigator.clipboard.writeText(vmOptions.flags.join(" "));
+  if (await copy(vmOptions.flags.join(" "))) {
     toast.add({
       title: "Flags copied",
       icon: "i-lucide-clipboard-check",
       color: "success",
-    });
-  } catch (error) {
-    console.error("Failed to copy flags", error);
-    toast.add({
-      title: "Could not copy the flags",
-      icon: "i-lucide-circle-x",
-      color: "error",
     });
   }
 }

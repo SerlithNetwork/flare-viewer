@@ -15,6 +15,9 @@ const showProfileTabs = computed(
   () => route.name === "id" && statusStore.status === "ready",
 );
 
+// The hamburger only exists when the slideover has content to show.
+const hasMenu = computed(() => showProfileTabs.value || onDocs.value);
+
 // The mobile menu closes itself on navigation
 const menuOpen = ref(false);
 
@@ -32,7 +35,7 @@ const items = computed<NavigationMenuItem[]>(() =>
 </script>
 
 <template>
-  <UHeader v-model:open="menuOpen" mode="slideover">
+  <UHeader v-model:open="menuOpen" mode="slideover" :toggle="hasMenu">
     <template #title>
       <div class="flex flex-row items-center gap-4">
         <UColorModeImage
@@ -54,15 +57,17 @@ const items = computed<NavigationMenuItem[]>(() =>
     <template #right>
       <UContentSearchButton v-if="onDocs" class="lg:hidden" />
       <UButton
-        label="Docs"
         icon="i-lucide-book-open"
         to="/docs"
+        aria-label="Docs"
         color="neutral"
         variant="ghost"
         :active="onDocs"
         active-color="primary"
-        class="hidden sm:inline-flex"
-      />
+        :class="onDocs ? 'hidden sm:inline-flex' : undefined"
+      >
+        <span class="hidden sm:inline">Docs</span>
+      </UButton>
       <UColorModeSwitch />
     </template>
 
@@ -77,14 +82,6 @@ const items = computed<NavigationMenuItem[]>(() =>
         v-else-if="onDocs && docsNavigation?.length"
         highlight
         :navigation="docsNavigation"
-      />
-      <UButton
-        label="Docs"
-        icon="i-lucide-book-open"
-        to="/docs"
-        color="neutral"
-        variant="ghost"
-        class="sm:hidden mt-4 -mx-2.5"
       />
     </template>
   </UHeader>

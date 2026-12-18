@@ -4,6 +4,7 @@ import * as z from "zod";
 import type { FlareManagerDetails$View } from "~/types/authentication";
 
 type Emits = {
+  cancel: [];
   submit: [FlareManagerDetails$View];
 };
 
@@ -38,18 +39,23 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
     :schema="schema"
     :state="state"
     @submit="onSubmit"
-    class="flex flex-col items-center justify-center gap-4 w-full"
+    class="flex flex-col gap-4 w-full"
   >
-    <div class="flex flex-col items-center justify-center gap-2 w-full">
-      <UFormField label="Username" name="username">
-        <UInput v-model="state.username" />
-      </UFormField>
-      <UFormField label="Password" name="password">
-        <UInput v-model="state.password" type="password" />
-      </UFormField>
-    </div>
-    <div class="flex flex-col items-end w-full">
-      <UButton type="submit"> Submit </UButton>
+    <UFormField label="Username" name="username" class="w-full">
+      <UInput v-model="state.username" class="w-full" />
+    </UFormField>
+    <UFormField label="Password" name="password" class="w-full">
+      <UInput v-model="state.password" type="password" class="w-full" />
+    </UFormField>
+    <div class="flex justify-end gap-2 w-full">
+      <UButton
+        color="neutral"
+        variant="ghost"
+        type="button"
+        label="Cancel"
+        @click="emit('cancel')"
+      />
+      <UButton type="submit" label="Create" loading-auto />
     </div>
   </UForm>
 </template>

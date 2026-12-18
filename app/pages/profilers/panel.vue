@@ -2,6 +2,7 @@
 import type { TableColumn } from "@nuxt/ui";
 import type { FlareProfileData$View } from "~/types/profiling";
 import { SessionError } from "~/composables/use-session";
+import { formatDateTime } from "~/util/date-utils";
 
 definePageMeta({
   middleware: "profiler-user",
@@ -36,44 +37,41 @@ const columns: TableColumn<FlareProfileData$View>[] = [
   {
     accessorKey: "server_version",
     header: "Version",
+    meta: {
+      class: { th: "hidden sm:table-cell", td: "hidden sm:table-cell" },
+    },
   },
   {
     accessorKey: "os_family",
     header: "Operating System",
+    meta: {
+      class: { th: "hidden md:table-cell", td: "hidden md:table-cell" },
+    },
   },
   {
     accessorKey: "jvm_vendor",
     header: "JVM Implementation",
+    meta: {
+      class: { th: "hidden md:table-cell", td: "hidden md:table-cell" },
+    },
   },
   {
     accessorKey: "refreshed_at",
     header: "Refreshed at",
-    cell: ({ row }) => {
-      return new Date(row.original.refreshed_at).toLocaleString("en-US", {
-        day: "numeric",
-        month: "short",
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: false,
-      });
-    },
+    cell: ({ row }) => formatDateTime(row.original.refreshed_at),
   },
   {
     accessorKey: "created_at",
     header: "Created at",
-    cell: ({ row }) => {
-      return new Date(row.original.created_at).toLocaleString("en-US", {
-        day: "numeric",
-        month: "short",
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: false,
-      });
+    meta: {
+      class: { th: "hidden md:table-cell", td: "hidden md:table-cell" },
     },
+    cell: ({ row }) => formatDateTime(row.original.created_at),
   },
   {
     id: "actions",
     header: "Actions",
+    meta: { class: { th: "text-right" } },
   },
 ];
 
@@ -83,10 +81,17 @@ async function onRefreshProfiler(profiler: FlareProfileData$View) {
   });
 }
 
-async function onExpireProfiler(profiler: FlareProfileData$View) {
-  return backend.deleteProfiler(profiler.key).then(() => {
-    refresh();
-  });
+const isDeleteModalShown = ref(false);
+const profilerSelected = ref<FlareProfileData$View>();
+
+function triggerDeleteModal(profiler: FlareProfileData$View) {
+  profilerSelected.value = profiler;
+  isDeleteModalShown.value = true;
+}
+
+function onDeleted() {
+  isDeleteModalShown.value = false;
+  refresh();
 }
 
 const isLoggingOut = ref(false);
@@ -114,7 +119,9 @@ async function onLogout() {
 
 <template>
   <div class="flex flex-col min-h-[80dvh]">
-    <div class="flex items-center justify-between px-4 py-3.5 border-b border-accented">
+    <div
+      class="flex items-center justify-between px-4 py-3.5 border-b border-accented"
+    >
       <span class="text-muted">{{ session.user.value.view?.name }}</span>
       <UButton
         icon="i-lucide-log-out"
@@ -132,21 +139,38 @@ async function onLogout() {
       class="flex-1"
     >
       <template #actions-cell="{ row }">
-        <UButton
-          icon="i-lucide-clock-check"
-          color="neutral"
-          variant="ghost"
-          class="ml-auto"
-          @click="onRefreshProfiler(row.original)"
-        />
-        <UButton
-          icon="i-lucide-trash-2"
-          color="neutral"
-          variant="ghost"
-          class="ml-auto"
-          @click="onExpireProfiler(row.original)"
-        />
+        <div class="flex justify-end gap-1">
+          <UTooltip text="Extend expiry">
+            <UButton
+              icon="i-lucide-clock-check"
+              color="neutral"
+              variant="ghost"
+              aria-label="Extend expiry"
+              @click="onRefreshProfiler(row.original)"
+            />
+          </UTooltip>
+          <UTooltip text="Delete">
+            <UButton
+              icon="i-lucide-trash-2"
+              color="neutral"
+              variant="ghost"
+              aria-label="Delete"
+              @click="triggerDeleteModal(row.original)"
+            />
+          </UTooltip>
+        </div>
       </template>
     </UTable>
+    <UModal title="Delete Profile" v-model:open="isDeleteModalShown">
+      <template #body>
+        <ModalGenericDelete
+          :target="profilerSelected!"
+          name-field="key"
+          :delete-function="(p) => backend.deleteProfiler(p.key)"
+          @submit="onDeleted"
+          @cancel="isDeleteModalShown = false"
+        />
+      </template>
+    </UModal>
   </div>
 </template>

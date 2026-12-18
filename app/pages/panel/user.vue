@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { TableColumn } from "@nuxt/ui";
+import { formatDateTime } from "~/util/date-utils";
 import type { FlareUserDetails$View } from "~/types/authentication";
 
 const backend = useBackend();
@@ -18,6 +19,9 @@ const columns: TableColumn<FlareUserDetails$View>[] = [
   {
     id: "token",
     header: "Token",
+    meta: {
+      class: { th: "hidden md:table-cell", td: "hidden md:table-cell" },
+    },
     cell: ({ row }) => {
       return `${row.original.id.toString(16).padStart(8, "0")}.******`;
     },
@@ -25,23 +29,20 @@ const columns: TableColumn<FlareUserDetails$View>[] = [
   {
     accessorKey: "can_manage",
     header: "Manage Profilers",
+    cell: ({ row }) => (row.original.can_manage ? "Yes" : "No"),
   },
   {
     accessorKey: "created_at",
     header: "Created at",
-    cell: ({ row }) => {
-      return new Date(row.original.created_at).toLocaleString("en-US", {
-        day: "numeric",
-        month: "short",
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: false,
-      });
+    meta: {
+      class: { th: "hidden md:table-cell", td: "hidden md:table-cell" },
     },
+    cell: ({ row }) => formatDateTime(row.original.created_at),
   },
   {
     id: "actions",
     header: "Actions",
+    meta: { class: { th: "text-right" } },
   },
 ];
 
@@ -75,11 +76,15 @@ function onSubmitDisplaySecret(user: FlareUserDetails$View) {
   isSecretModalShown.value = true;
 }
 
-function onSubmitGeneric() {
+function closeModals() {
   isCreateModalShown.value = false;
   isUpdateModalShown.value = false;
   isDeleteModalShown.value = false;
   isResetModalShown.value = false;
+}
+
+function onSubmitGeneric() {
+  closeModals();
   refresh();
 }
 
@@ -91,14 +96,21 @@ definePageMeta({
 
 <template>
   <div class="flex flex-col w-full h-full">
-    <div class="flex justify-between px-4 py-3.5 border-b border-accented">
-      <UInput v-model="filter" placeholder="Filter..." class="max-w-sm" />
+    <div
+      class="flex justify-between gap-2 items-center px-4 py-3.5 border-b border-accented"
+    >
+      <UInput
+        v-model="filter"
+        placeholder="Filter..."
+        class="w-full max-w-sm"
+      />
       <UModal v-model:open="isCreateModalShown" title="Register User">
-        <UButton icon="i-lucide-plus" />
+        <UButton icon="i-lucide-plus" aria-label="Register user" />
         <template #body>
-          <div class="flex items-center justify-center">
-            <ModalUserCreate @submit="onSubmitDisplaySecret" />
-          </div>
+          <ModalUserCreate
+            @submit="onSubmitDisplaySecret"
+            @cancel="closeModals"
+          />
         </template>
       </UModal>
     </div>
@@ -110,71 +122,79 @@ definePageMeta({
       class="flex-1"
     >
       <template #actions-cell="{ row }">
-        <UButton
-          icon="i-lucide-rotate-ccw-key"
-          color="neutral"
-          variant="ghost"
-          class="ml-auto"
-          @click="triggerResetModal(row.original)"
-        />
-        <UButton
-          icon="i-lucide-pencil-line"
-          color="neutral"
-          variant="ghost"
-          class="ml-auto"
-          @click="triggerUpdateModal(row.original)"
-        />
-        <UButton
-          icon="i-lucide-trash-2"
-          color="neutral"
-          variant="ghost"
-          class="ml-auto"
-          @click="triggerDeleteModal(row.original)"
-        />
+        <div class="flex justify-end gap-1">
+          <UTooltip text="Reset token">
+            <UButton
+              icon="i-lucide-rotate-ccw-key"
+              color="neutral"
+              variant="ghost"
+              aria-label="Reset token"
+              @click="triggerResetModal(row.original)"
+            />
+          </UTooltip>
+          <UTooltip text="Edit">
+            <UButton
+              icon="i-lucide-pencil-line"
+              color="neutral"
+              variant="ghost"
+              aria-label="Edit"
+              @click="triggerUpdateModal(row.original)"
+            />
+          </UTooltip>
+          <UTooltip text="Delete">
+            <UButton
+              icon="i-lucide-trash-2"
+              color="neutral"
+              variant="ghost"
+              aria-label="Delete"
+              @click="triggerDeleteModal(row.original)"
+            />
+          </UTooltip>
+        </div>
       </template>
     </UTable>
     <UModal title="Update User Details" v-model:open="isUpdateModalShown">
       <template #body>
-        <div class="flex items-center justify-center">
-          <ModalUserUpdate :user="userSelected!" @submit="onSubmitGeneric" />
-        </div>
+        <ModalUserUpdate
+          :user="userSelected!"
+          @submit="onSubmitGeneric"
+          @cancel="closeModals"
+        />
       </template>
     </UModal>
     <UModal title="Delete User" v-model:open="isDeleteModalShown">
       <template #body>
-        <div class="flex items-center justify-center">
-          <ModalGenericDelete
-            :user="userSelected!"
-            name-field="name"
-            :delete-function="backend.deleteUser"
-            @submit="onSubmitGeneric"
-          />
-        </div>
+        <ModalGenericDelete
+          :target="userSelected!"
+          name-field="name"
+          :delete-function="backend.deleteUser"
+          @submit="onSubmitGeneric"
+          @cancel="closeModals"
+        />
       </template>
     </UModal>
     <UModal title="Reset User Credentials" v-model:open="isResetModalShown">
       <template #body>
-        <div class="flex items-center justify-center">
-          <ModalUserReset
-            :user="userSelected!"
-            @submit="onSubmitDisplaySecret"
-          />
-        </div>
+        <ModalUserReset
+          :user="userSelected!"
+          @submit="onSubmitDisplaySecret"
+          @cancel="closeModals"
+        />
       </template>
     </UModal>
     <UModal
-      title="Secret"
+      title="User Token"
       v-model:open="isSecretModalShown"
+      :dismissible="false"
       :ui="{ content: 'md:max-w-3xl' }"
     >
       <template #body>
-        <div class="flex items-center justify-center">
-          <ModalSecretDisplay
-            :target="userForSecret!"
-            name-field="name"
-            secret-field="token"
-          />
-        </div>
+        <ModalSecretDisplay
+          :target="userForSecret!"
+          name-field="name"
+          secret-field="token"
+          @close="isSecretModalShown = false"
+        />
       </template>
     </UModal>
   </div>

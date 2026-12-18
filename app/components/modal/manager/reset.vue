@@ -8,18 +8,23 @@ type Props = {
 };
 
 type Emits = {
+  cancel: [];
   submit: [FlareManagerDetails$View];
 };
 
-const toast = useToast();
 const backend = useBackend();
 const props = defineProps<Props>();
 const emit = defineEmits<Emits>();
 
-const schema = z.object({
-  password: z.string().min(8, "Must be at least 8 characters long"),
-  confirmation: z.string().min(8, "Must be at least 8 characters long"),
-});
+const schema = z
+  .object({
+    password: z.string().min(8, "Must be at least 8 characters long"),
+    confirmation: z.string().min(8, "Must be at least 8 characters long"),
+  })
+  .refine((data) => data.password === data.confirmation, {
+    message: "Passwords do not match",
+    path: ["confirmation"],
+  });
 type Schema = z.output<typeof schema>;
 
 const state = reactive<Partial<Schema>>({
@@ -28,16 +33,6 @@ const state = reactive<Partial<Schema>>({
 });
 
 async function onSubmit(event: FormSubmitEvent<Schema>) {
-  if (event.data.password !== event.data.confirmation) {
-    toast.add({
-      title: "Error",
-      description: "Passwords do not match",
-      icon: "uil:times-circle",
-      color: "error",
-    });
-    return;
-  }
-
   return backend
     .resetManagerPassword(props.user.id, {
       password: event.data.password,
@@ -53,18 +48,23 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
     :schema="schema"
     :state="state"
     @submit="onSubmit"
-    class="flex flex-col items-center justify-center gap-4 w-full"
+    class="flex flex-col gap-4 w-full"
   >
-    <div class="flex flex-col items-center justify-center gap-2 w-full">
-      <UFormField label="Password" name="password">
-        <UInput v-model="state.password" type="password" />
-      </UFormField>
-      <UFormField label="Confirm Password" name="confirmation">
-        <UInput v-model="state.confirmation" type="password" />
-      </UFormField>
-    </div>
-    <div class="flex flex-col items-end w-full">
-      <UButton type="submit"> Submit </UButton>
+    <UFormField label="Password" name="password" class="w-full">
+      <UInput v-model="state.password" type="password" class="w-full" />
+    </UFormField>
+    <UFormField label="Confirm Password" name="confirmation" class="w-full">
+      <UInput v-model="state.confirmation" type="password" class="w-full" />
+    </UFormField>
+    <div class="flex justify-end gap-2 w-full">
+      <UButton
+        color="neutral"
+        variant="ghost"
+        type="button"
+        label="Cancel"
+        @click="emit('cancel')"
+      />
+      <UButton type="submit" label="Change password" loading-auto />
     </div>
   </UForm>
 </template>
