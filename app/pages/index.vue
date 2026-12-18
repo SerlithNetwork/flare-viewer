@@ -18,7 +18,7 @@ const links = ref<ButtonProps[]>([
 </script>
 
 <template>
-  <div class="flex flex-col justify-center h-[80vh]">
+  <div class="flex flex-col justify-center min-h-[80dvh]">
     <UPageHero
       title="Flare"
       orientation="horizontal"

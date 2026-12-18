@@ -1,5 +1,8 @@
 <script setup lang="ts">
-import { useProfilerScreenStore } from "~/store/profiler-screen-store";
+import {
+  useProfilerScreenStore,
+  type ProfilerScreen,
+} from "~/store/profiler-screen-store";
 import { useProfilerStatusStore } from "~/store/status-store";
 import type { NavigationMenuItem } from "#ui/components/NavigationMenu.vue";
 
@@ -16,40 +19,39 @@ const showProfileTabs = computed(
   () => statusStore.status === "ready" && !onDocs.value,
 );
 
+// The mobile menu closes itself on navigation
+const menuOpen = ref(false);
+function selectScreen(screen: ProfilerScreen) {
+  screenStore.setScreen(screen);
+  menuOpen.value = false;
+}
+
 const items = computed<NavigationMenuItem[]>(() => [
   {
     label: "Profiler",
-    onSelect() {
-      screenStore.setScreen("profiler");
-    },
+    onSelect: () => selectScreen("profiler"),
     active: screenStore.screen === "profiler",
   },
   {
     label: "Configurations",
-    onSelect() {
-      screenStore.setScreen("config");
-    },
+    onSelect: () => selectScreen("config"),
     active: screenStore.screen === "config",
   },
   {
     label: "Statistics",
-    onSelect() {
-      screenStore.setScreen("server");
-    },
+    onSelect: () => selectScreen("server"),
     active: screenStore.screen === "server",
   },
   {
     label: "System",
-    onSelect() {
-      screenStore.setScreen("system");
-    },
+    onSelect: () => selectScreen("system"),
     active: screenStore.screen === "system",
   },
 ]);
 </script>
 
 <template>
-  <UHeader mode="slideover">
+  <UHeader v-model:open="menuOpen" mode="slideover">
     <template #title>
       <div class="flex flex-row items-center gap-4">
         <UColorModeImage

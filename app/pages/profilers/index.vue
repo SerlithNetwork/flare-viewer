@@ -52,7 +52,7 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
 </script>
 
 <template>
-  <div class="flex flex-col justify-center h-[80vh]">
+  <div class="flex flex-col justify-center min-h-[80dvh]">
     <UPageSection
       title="Profiler Manager"
       description="Insert your flare token to display all the profiler sessions associated with your user. Be sure to provide the token associated with this instance of Flare."
@@ -61,14 +61,14 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
         <UForm
           :schema="schema"
           :state="state"
-          class="space-y-4"
+          class="space-y-4 w-full max-w-xl"
           @submit="onSubmit"
         >
           <UFormField label="Authorization Token" name="token">
             <UInput
               v-model="state.token"
               type="password"
-              class="w-[60vw] md:w-[40vw]"
+              class="w-full"
             />
           </UFormField>
 

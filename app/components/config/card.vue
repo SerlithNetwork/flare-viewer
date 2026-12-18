@@ -41,10 +41,10 @@ const selected = computed<string>({
 </script>
 
 <template>
-  <div class="flex flex-col items-center min-h-6 w-[90%] m-8">
+  <div class="flex flex-col w-full">
     <div class="flex flex-col w-full gap-4">
       <div class="flex justify-start items-center w-full">
-        <UScrollArea orientation="horizontal">
+        <UScrollArea orientation="horizontal" class="w-full min-w-0">
           <UTabs :items="items" v-model="selected" variant="link" />
         </UScrollArea>
       </div>

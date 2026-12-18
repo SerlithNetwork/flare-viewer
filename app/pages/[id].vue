@@ -145,7 +145,7 @@ useSeoMeta({
   </div>
   <div
     v-else-if="statusStore.status === 'ready'"
-    class="flex flex-col items-center text-default"
+    class="w-full max-w-[100rem] mx-auto px-4 sm:px-8 py-6 text-default"
   >
     <ProfilerCard
       v-if="screenStore.screen === 'profiler'"

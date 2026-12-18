@@ -1,12 +1,4 @@
 <script setup lang="ts">
-import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
-import {
-  faDesktop,
-  faGears,
-  faMugHot,
-  faServer,
-  faTerminal,
-} from "@fortawesome/free-solid-svg-icons";
 import type {
   CreateProfile_HardwareInfo,
   CreateProfile_OperatingSystem,
@@ -21,7 +13,39 @@ const { hwInfo, os, vmOptions, v3 } = defineProps<{
   v3: CreateProfile_V3;
 }>();
 
-const flags = vmOptions.flags.join(" ");
+const toast = useToast();
+
+function gib(bytes: number): string {
+  return `${Math.round(bytes / 10737418.24) / 100} GiB`;
+}
+
+const hardware = computed(() => [
+  { label: "CPU Brand", value: hwInfo.cpu!.model },
+  {
+    label: "CPU Cores",
+    value: `${hwInfo.cpu!.coreCount} (${hwInfo.cpu!.threadCount} threads)`,
+  },
+  { label: "RAM Total", value: gib(hwInfo.memory!.total) },
+  { label: "SWAP Total", value: gib(hwInfo.memory!.swapTotal) },
+  { label: "Virtual Max", value: gib(hwInfo.memory!.virtualMax) },
+]);
+
+const system = computed(() => [
+  { label: "OS", value: os.family },
+  { label: "Version", value: os.version },
+  { label: "Family", value: os.manufacturer },
+  { label: "Architecture", value: `${os.bitness} bits` },
+]);
+
+const java = computed(() => [
+  { label: "Vendor", value: vmOptions.vendor },
+  { label: "Version", value: vmOptions.version },
+  {
+    label: "Runtime",
+    value: `${vmOptions.runtimeName} ${vmOptions.runtimeVersion}`,
+  },
+  { label: "JVM", value: vmOptions.vm },
+]);
 
 const versionRows = [
   { label: "Build", keys: ["Primary Version"] },
@@ -49,153 +73,61 @@ const versions = computed(() => {
   }
   return rows;
 });
+
+async function copyFlags() {
+  try {
+    await navigator.clipboard.writeText(vmOptions.flags.join(" "));
+    toast.add({
+      title: "Flags copied",
+      icon: "i-lucide-clipboard-check",
+      color: "success",
+    });
+  } catch (error) {
+    console.error("Failed to copy flags", error);
+    toast.add({
+      title: "Could not copy the flags",
+      icon: "i-lucide-circle-x",
+      color: "error",
+    });
+  }
+}
 </script>
 
 <template>
-  <div
-    class="flex flex-col items-center min-h-6 min-w-[95%] m-8 max-w-sm p-6 gap-4"
-  >
-    <div>
-      <div class="flex flex-wrap items-start justify-center min-w-full">
-        <UCard class="min-h-64 min-w-[40%] m-8 p-6">
-          <div class="min-h-64 w-full gap-4 rounded-lg">
-            <div class="flex flex-row gap-4 items-center text-2xl font-bold">
-              <FontAwesomeIcon :icon="faGears" class="text-primary" />
-              <span class="text-default">Hardware</span>
-            </div>
-            <div class="flex flex-col gap-1 items-start mt-4">
-              <div class="flex flex-row items-center gap-2">
-                <span class="text-default text-lg font-bold">CPU Brand:</span>
-                <span class="text-dimmed">{{ hwInfo.cpu!.model }}</span>
-              </div>
-              <div class="flex flex-row items-center gap-2">
-                <span class="text-default text-lg font-bold">CPU Cores:</span>
-                <span class="text-dimmed"
-                  >{{ hwInfo.cpu!.coreCount }} ({{
-                    hwInfo.cpu!.threadCount
-                  }}
-                  threads)</span
-                >
-              </div>
-              <div class="flex flex-row items-center gap-2">
-                <span class="text-default text-lg font-bold">RAM Total:</span>
-                <span class="text-dimmed"
-                  >{{
-                    Math.round(hwInfo.memory!.total / 10737418.24) / 100
-                  }}
-                  GiB</span
-                >
-              </div>
-              <div class="flex flex-row items-center gap-2">
-                <span class="text-default text-lg font-bold">SWAP Total:</span>
-                <span class="text-dimmed"
-                  >{{
-                    Math.round(hwInfo.memory!.swapTotal / 10737418.24) / 100
-                  }}
-                  GiB</span
-                >
-              </div>
-              <div class="flex flex-row items-center gap-2">
-                <span class="text-default text-lg font-bold">Virtual Max:</span>
-                <span class="text-dimmed"
-                  >{{
-                    Math.round(hwInfo.memory!.virtualMax / 10737418.24) / 100
-                  }}
-                  GiB</span
-                >
-              </div>
-            </div>
-          </div>
-        </UCard>
-        <UCard class="min-h-64 min-w-[40%] m-8 p-6">
-          <div class="min-h-64 w-full gap-4 rounded-lg">
-            <div class="flex flex-row gap-4 items-center text-2xl font-bold">
-              <FontAwesomeIcon :icon="faDesktop" class="text-primary" />
-              <span class="text-default">Operating System</span>
-            </div>
-            <div class="flex flex-col gap-1 items-start mt-4">
-              <div class="flex flex-row items-center gap-2">
-                <span class="text-default text-lg font-bold">OS:</span>
-                <span class="text-dimmed">{{ os.family }}</span>
-              </div>
-              <div class="flex flex-row items-center gap-2">
-                <span class="text-default text-lg font-bold">Version:</span>
-                <span class="text-dimmed">{{ os.version }}</span>
-              </div>
-              <div class="flex flex-row items-center gap-2">
-                <span class="text-default text-lg font-bold">Family:</span>
-                <span class="text-dimmed">{{ os.manufacturer }}</span>
-              </div>
-              <div class="flex flex-row items-center gap-2">
-                <span class="text-default text-lg font-bold"
-                  >Architecture:</span
-                >
-                <span class="text-dimmed">{{ os.bitness }} bits</span>
-              </div>
-            </div>
-          </div>
-        </UCard>
-        <UCard class="min-h-64 min-w-[40%] m-8 p-6">
-          <div class="min-h-64 w-full gap-4 rounded-lg">
-            <div class="flex flex-row gap-4 items-center text-2xl font-bold">
-              <FontAwesomeIcon :icon="faMugHot" class="text-primary" />
-              <span class="text-default">Java</span>
-            </div>
-            <div class="flex flex-col gap-1 items-start mt-4">
-              <div class="flex flex-row items-center gap-2">
-                <span class="text-default text-lg font-bold">Vendor:</span>
-                <span class="text-dimmed">{{ vmOptions.vendor }}</span>
-              </div>
-              <div class="flex flex-row items-center gap-2">
-                <span class="text-default text-lg font-bold">Version:</span>
-                <span class="text-dimmed">{{ vmOptions.version }}</span>
-              </div>
-              <div class="flex flex-row items-center gap-2">
-                <span class="text-default text-lg font-bold">Runtime:</span>
-                <span class="text-dimmed"
-                  >{{ vmOptions.runtimeName }}
-                  {{ vmOptions.runtimeVersion }}</span
-                >
-              </div>
-              <div class="flex flex-row items-center gap-2">
-                <span class="text-default text-lg font-bold">JVM:</span>
-                <span class="text-dimmed">{{ vmOptions.vm }}</span>
-              </div>
-            </div>
-          </div>
-        </UCard>
-        <UCard class="min-h-64 min-w-[40%] m-8 p-6">
-          <div class="min-h-64 w-full gap-4 rounded-lg">
-            <div class="flex flex-row gap-4 items-center text-2xl font-bold">
-              <FontAwesomeIcon :icon="faServer" class="text-primary" />
-              <span class="text-default">Server</span>
-            </div>
-            <div class="flex flex-col gap-1 items-start mt-4">
-              <div
-                v-for="(row, i) in versions"
-                :key="i"
-                class="flex flex-row items-center gap-2"
-              >
-                <span class="text-default text-lg font-bold"
-                  >{{ row.label }}:</span
-                >
-                <span class="text-dimmed">{{ row.value }}</span>
-              </div>
-            </div>
-          </div>
-        </UCard>
-      </div>
+  <div class="flex flex-col w-full gap-4">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <SystemInfo title="Hardware" icon="i-lucide-cog" :rows="hardware" />
+      <SystemInfo
+        title="Operating System"
+        icon="i-lucide-monitor"
+        :rows="system"
+      />
+      <SystemInfo title="Java" icon="i-lucide-coffee" :rows="java" />
+      <SystemInfo title="Server" icon="i-lucide-server" :rows="versions" />
     </div>
-    <UCard class="min-h-64 w-fit m-8 p-6">
-      <div class="flex flex-col w-full gap-4 rounded-lg">
-        <div class="flex flex-row gap-4 items-center text-2xl font-bold">
-          <FontAwesomeIcon :icon="faTerminal" class="text-primary" />
+    <UCard>
+      <div class="flex flex-row items-center justify-between gap-3">
+        <div
+          class="flex flex-row gap-3 items-center text-xl sm:text-2xl font-bold"
+        >
+          <UIcon name="i-lucide-terminal" class="text-primary shrink-0" />
           <span class="text-default">Flags</span>
         </div>
-        <span class="text-dimmed text-wrap">{{ flags }}</span>
+        <UButton
+          v-if="vmOptions.flags.length"
+          icon="i-lucide-copy"
+          label="Copy"
+          color="neutral"
+          variant="subtle"
+          size="sm"
+          @click="copyFlags"
+        />
       </div>
+      <ul class="flex flex-col gap-0.5 mt-4 text-sm text-dimmed">
+        <li v-for="(flag, i) in vmOptions.flags" :key="i" class="break-all">
+          {{ flag }}
+        </li>
+      </ul>
     </UCard>
   </div>
 </template>
-
-<style scoped></style>

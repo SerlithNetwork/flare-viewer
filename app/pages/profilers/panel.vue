@@ -113,7 +113,7 @@ async function onLogout() {
 </script>
 
 <template>
-  <div class="flex flex-col justify-center h-[80vh]">
+  <div class="flex flex-col min-h-[80dvh]">
     <div class="flex items-center justify-between px-4 py-3.5 border-b border-accented">
       <span class="text-muted">{{ session.user.value.view?.name }}</span>
       <UButton

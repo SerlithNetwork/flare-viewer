@@ -19,7 +19,7 @@ const groups = computed(() =>
 </script>
 
 <template>
-  <div class="flex flex-col items-center min-w-fit m-8 max-w-sm gap-6">
+  <div class="flex flex-col w-full gap-6">
     <ChartGroup
       v-for="(group, i) in groups"
       :key="`${i}:${group.title}`"
