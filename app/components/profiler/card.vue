@@ -73,7 +73,7 @@ function onThreadSelected(thread: ThreadAccumulator) {
       <div v-if="timeThreads.size === 0 && memoryThreads.size === 0" class="flex flex-col gap-1" >
         <USkeleton v-for="i in 20" :key="i" class="h-6 w-full" />
       </div>
-      <div v-else class="flex flex-col items-start w-full rounded-lg">
+      <div v-else class="flex flex-col items-start w-full rounded-lg overflow-x-auto">
         <UContextMenu v-if="profilerType === 'time'" :items="items" >
           <template v-if="sortedTimeThreads.length == 0">
             <UPageHero title="No data" description="Maybe check on the Memory tab?" class="w-full" />
