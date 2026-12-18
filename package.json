@@ -11,9 +11,6 @@
     "proto": "protoc --ts_out app/proto --proto_path proto proto/ProfileFile.proto --ts_opt long_type_number --ts_opt add_pb_suffix --ts_opt ts_nocheck"
   },
   "dependencies": {
-    "@fortawesome/fontawesome-svg-core": "^7.3.1",
-    "@fortawesome/free-solid-svg-icons": "^7.3.1",
-    "@fortawesome/vue-fontawesome": "^3.3.3",
     "@iconify-json/lucide": "^1.2.161",
     "@iconify-json/simple-icons": "^1.2.104",
     "@iconify-json/vscode-icons": "^1.2.101",

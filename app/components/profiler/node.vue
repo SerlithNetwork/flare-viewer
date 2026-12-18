@@ -1,8 +1,6 @@
 <script setup lang="ts">
 
 import type {MethodDefinition, MethodDictionary, NodeAccumulator} from "~/types/protos";
-import {faCircleChevronRight} from "@fortawesome/free-solid-svg-icons";
-import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome";
 import {calculatePercentage, formatBytes, formatMilliseconds, formatPercentage} from "~/util/unit-utils";
 import {getFromDictionary} from "~/util/merge-utils";
 
@@ -81,7 +79,7 @@ onMounted(() => {
   <div class="flex flex-col min-w-fit border-l border-gray-500 ml-2">
     <div class="flex justify-between items-center text-sm min-w-fit hover:bg-accented ml-2">
       <div @click="onClick()" class="flex flex-row items-center gap-2 cursor-pointer text-nowrap">
-        <FontAwesomeIcon class="text-dimmed" :class="collapsedStyle" :icon="faCircleChevronRight" />
+        <UIcon name="i-lucide-circle-chevron-right" class="size-3.5 shrink-0 text-dimmed" :class="collapsedStyle" />
         <div v-if="definition.methodType === 'java'" class="flex flex-row">
           <span class="text-dimmed">{{ definition.javaPackageName }}.</span>
           <span class="text-muted">{{ definition.javaClassName }}.</span>

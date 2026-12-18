@@ -1,7 +1,5 @@
 <script setup lang="ts">
 
-import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome";
-import {faCircleChevronRight} from "@fortawesome/free-solid-svg-icons";
 import {formatBytes, formatMilliseconds} from "~/util/unit-utils";
 import type {MethodDictionary, NodeAccumulator, ThreadAccumulator} from "~/types/protos";
 
@@ -55,7 +53,7 @@ function onClick() {
   <div class="flex flex-col min-w-full">
     <div class="flex justify-between items-center min-w-full py-1.5 px-2 text-sm bg-default rounded-lg hover:bg-muted">
       <div @click="onClick()" class="flex flex-row items-center gap-2 cursor-pointer">
-        <FontAwesomeIcon class="text-dimmed" :class="collapsed" :icon="faCircleChevronRight" />
+        <UIcon name="i-lucide-circle-chevron-right" class="size-3.5 shrink-0 text-dimmed" :class="collapsed" />
         <span class="text-toned select-none md:select-text">{{ threadName }}</span>
         <span class="text-primary">(100%)</span>
         <span class="text-dimmed">{{ threadUsage }}</span>
