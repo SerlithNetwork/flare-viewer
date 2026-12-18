@@ -26,7 +26,6 @@ services:
       - "9420"
     volumes:
       - jet_pictures:/opt/jet/pictures
-      - jet_config:/opt/jet/config
     environment:
       JET_MAX_REQUEST_SIZE: "500KB"
       JET_DATABASE_URL: "r2dbc:postgresql://database:5432/flare"
@@ -79,7 +78,6 @@ services:
 
 volumes:
   jet_pictures: {}
-  jet_config: {}
   database_data: {}
   caddy_data: {}
   caddy_config: {}

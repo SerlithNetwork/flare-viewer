@@ -53,6 +53,18 @@ const items: NavigationMenuItem[][] = [
         },
       ],
     },
+    {
+      label: "Configuration",
+      icon: "i-lucide-settings",
+      defaultOpen: true,
+      children: [
+        {
+          label: "Redaction",
+          icon: "i-lucide-eye-off",
+          to: "/panel/redaction",
+        },
+      ],
+    },
   ],
   [
     {
@@ -67,6 +79,7 @@ const sectionTitles: Record<string, string> = {
   "/panel": "Home",
   "/panel/user": "Users",
   "/panel/manager": "Managers",
+  "/panel/redaction": "Redaction",
 };
 const sectionTitle = computed(
   () => sectionTitles[route.path.replace(/\/+$/, "")] ?? "Admin panel",

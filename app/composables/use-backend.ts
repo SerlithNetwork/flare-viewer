@@ -8,6 +8,11 @@ import type {
   FlareUserDetails$Update,
   FlareUserDetails$View,
 } from "~/types/authentication";
+import type {
+  FlareRedactionRule$Request,
+  FlareRedactionRule$View,
+  FlareRedactionTest,
+} from "~/types/redaction";
 import type { FlareProfileData$View } from "~/types/profiling";
 
 const flarePath = "/v1/flare";
@@ -128,6 +133,77 @@ export default function () {
     });
   }
 
+  function fetchRedactionRules(
+    opts: UseFetchOptions<any> | undefined = undefined,
+  ) {
+    return useFetch<FlareRedactionRule$View[]>(`${managementApi}/redaction`, {
+      $fetch: $api,
+      method: "get",
+      ...opts,
+    });
+  }
+
+  // Same as the generic messages, but a 409 says what went wrong
+  const redactionMessages = {
+    ...messages,
+    onResponseError(context: { response?: { status?: number } }) {
+      if (context?.response?.status === 409) {
+        toast.add({
+          title: "Error",
+          description: "That rule already exists",
+          icon: "i-lucide-circle-x",
+          color: "error",
+        });
+        return;
+      }
+      messages.onResponseError();
+    },
+  };
+
+  function createRedactionRule(request: FlareRedactionRule$Request) {
+    return $api<FlareRedactionRule$View>(`${managementApi}/redaction`, {
+      method: "post",
+      body: request,
+      ...redactionMessages,
+    });
+  }
+
+  function updateRedactionRule(
+    id: number,
+    request: FlareRedactionRule$Request,
+  ) {
+    return $api<FlareRedactionRule$View>(`${managementApi}/redaction/${id}`, {
+      method: "put",
+      body: request,
+      ...redactionMessages,
+    });
+  }
+
+  function deleteRedactionRule(rule: FlareRedactionRule$View) {
+    return $api<number>(`${managementApi}/redaction/${rule.id}`, {
+      method: "delete",
+      ...messages,
+    });
+  }
+
+  function restoreRedactionDefaults() {
+    return $api<FlareRedactionRule$View[]>(
+      `${managementApi}/redaction/defaults`,
+      {
+        method: "post",
+        ...messages,
+      },
+    );
+  }
+
+  function testRedaction(request: FlareRedactionTest) {
+    return $api<FlareRedactionTest>(`${managementApi}/redaction/test`, {
+      method: "post",
+      body: request,
+      ...messages,
+    });
+  }
+
   function fetchProfilerSummaries(
     opts: UseFetchOptions<any> | undefined = undefined,
   ) {
@@ -208,6 +284,13 @@ export default function () {
     updateManager,
     resetManagerPassword,
     deleteManager,
+
+    fetchRedactionRules,
+    createRedactionRule,
+    updateRedactionRule,
+    deleteRedactionRule,
+    restoreRedactionDefaults,
+    testRedaction,
 
     fetchUsers,
     createUser,
