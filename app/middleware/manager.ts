@@ -23,7 +23,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
     toast.add({
       title: "Error",
       description: "Service unavailable, please try again later",
-      icon: "uil:times-circle",
+      icon: "i-lucide-circle-x",
       color: "error",
     });
     if (isLogin) {

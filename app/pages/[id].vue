@@ -87,7 +87,7 @@ async function loadProfile() {
       toast.add({
         title: "Profiling Data Ready",
         description: "All CPU and Memory samples have been loaded",
-        icon: "uil:check-circle",
+        icon: "i-lucide-circle-check",
         color: "success",
       });
     },
@@ -105,7 +105,7 @@ async function loadProfile() {
         toast.add({
           title: "Statistics Ready",
           description: "All timeline records and events have been loaded",
-          icon: "uil:check-circle",
+          icon: "i-lucide-circle-check",
           color: "success",
         });
       },

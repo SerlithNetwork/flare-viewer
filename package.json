@@ -11,12 +11,7 @@
     "proto": "protoc --ts_out app/proto --proto_path proto proto/ProfileFile.proto --ts_opt long_type_number --ts_opt add_pb_suffix --ts_opt ts_nocheck"
   },
   "dependencies": {
-    "@egoist/tailwindcss-icons": "^1.9.2",
-    "@emotion/cache": "^11.14.0",
-    "@emotion/css": "^11.13.5",
     "@fortawesome/fontawesome-svg-core": "^7.3.1",
-    "@fortawesome/free-brands-svg-icons": "^7.3.1",
-    "@fortawesome/free-regular-svg-icons": "^7.3.1",
     "@fortawesome/free-solid-svg-icons": "^7.3.1",
     "@fortawesome/vue-fontawesome": "^3.3.3",
     "@iconify-json/lucide": "^1.2.161",

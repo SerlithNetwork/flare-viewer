@@ -59,7 +59,7 @@ async function onSubmit(payload: FormSubmitEvent<Schema>) {
     toast.add({
       title: "Error",
       description: failureMessages[reason],
-      icon: "uil:times-circle",
+      icon: "i-lucide-circle-x",
       color: "error",
     });
   } finally {

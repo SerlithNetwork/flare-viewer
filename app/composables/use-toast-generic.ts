@@ -5,7 +5,7 @@ export default function () {
     toast.add({
       title: "Error",
       description: "Failed to process request",
-      icon: "uil:times-circle",
+      icon: "i-lucide-circle-x",
       color: "error",
     });
   }
@@ -14,7 +14,7 @@ export default function () {
     toast.add({
       title: "Error",
       description: "Service unavailable, please try again later",
-      icon: "uil:times-circle",
+      icon: "i-lucide-circle-x",
       color: "error",
     });
   }

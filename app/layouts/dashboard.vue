@@ -21,7 +21,7 @@ async function onLogout() {
         error instanceof SessionError && error.reason !== "unavailable"
           ? "Could not log out, please try again"
           : "Service unavailable, please try again later",
-      icon: "uil:times-circle",
+      icon: "i-lucide-circle-x",
       color: "error",
     });
   } finally {

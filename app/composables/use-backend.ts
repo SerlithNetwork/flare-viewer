@@ -61,7 +61,7 @@ export default function () {
             toast.add({
               title: "Done!",
               description: "Manager password changed successfully",
-              icon: "uil:check-circle",
+              icon: "i-lucide-circle-check",
               color: "success",
             });
           }
@@ -112,7 +112,7 @@ export default function () {
             toast.add({
               title: "Done!",
               description: "User token reset successfully",
-              icon: "uil:check-circle",
+              icon: "i-lucide-circle-check",
               color: "success",
             });
           }
@@ -145,7 +145,7 @@ export default function () {
         toast.add({
           title: "Error",
           description: "Service down, please try again later",
-          icon: "uil:times-circle",
+          icon: "i-lucide-circle-x",
           color: "error",
         });
       },
@@ -154,7 +154,7 @@ export default function () {
           title: "Error",
           description:
             "Profiling token invalid or not authorized to perform this operation",
-          icon: "uil:times-circle",
+          icon: "i-lucide-circle-x",
           color: "error",
         });
       },
@@ -168,7 +168,7 @@ export default function () {
         toast.add({
           title: "Error",
           description: "Service down, please try again later",
-          icon: "uil:times-circle",
+          icon: "i-lucide-circle-x",
           color: "error",
         });
       },
@@ -177,7 +177,7 @@ export default function () {
           title: "Error",
           description:
             "Profiling token invalid or not authorized to perform this operation",
-          icon: "uil:times-circle",
+          icon: "i-lucide-circle-x",
           color: "error",
         });
       },
